@@ -427,8 +427,8 @@ function buildTableHTML(timings, plugin, ptotal, numTicks, sample, total, visibl
 	if (ptotal !== null && sample > 0) {
 		const pct = ptotal / sample;
 		const pctStyle = heatmapColor(pct, ptotalHeatmapFactor);
-		titleInner += `<span>${T.total}${timeUnits(ptotal, 3)}</span>` +
-			`<span>${T.pct}<span style="background-color: ${pctStyle}" class="highlighted-metric">${fmt(pct * 100, 2)}%</span></span>`;
+		titleInner += `<span> | ${T.total}${timeUnits(ptotal, 3)} | ${T.pct}` +
+			`<span style="background-color: ${pctStyle}" class="highlighted-metric">${fmt(pct * 100, 2)}%</span></span>`;
 	}
 	let buttons = "";
 	if (hidden > 0 && visibleRows === Number.MAX_SAFE_INTEGER) {
