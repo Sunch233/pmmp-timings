@@ -1,0 +1,211 @@
+html, body {
+    padding: 0;
+    margin: 0;
+    background-color: #F0F0F0;
+    color: #141414;
+    font-family: monospace;
+}
+
+div.pageHeader {
+    text-align: center;
+    margin: auto;
+    padding-top: 10px;
+}
+
+div.pageHeader > img {
+    object-fit: contain;
+    max-width: 90%;
+    max-height: 50px;
+}
+
+button {
+    overflow: hidden;
+    margin: 5px;
+    font-family: inherit;
+}
+.hidden {
+    display: none;
+}
+div.title {
+    background: #CCC;
+    border-bottom: 1px solid #000000;
+    min-height: 32px;
+    display: table;
+    width: 100%;
+}
+div.title > span {
+    margin: auto 0 auto 10px;
+    vertical-align: middle;
+    padding: 5px;
+    display: table-cell;
+}
+div.title > span.show-rest-span {
+    float: right;
+    margin: auto 0;
+}
+
+hr {
+    margin: 0;
+}
+div.head {
+    padding: 0;
+    margin: 10px;
+}
+
+div.head > table {
+    margin: 0 auto;
+}
+
+div.head > table td {
+    width: 50%;
+    padding-left: 5px;
+    padding-right: 5px;
+}
+div.head > table td.metadataName {
+    text-align: right;
+    font-weight: bold;
+}
+div.head > div.links {
+    text-align: center;
+    margin: 10px;
+}
+
+.event:hover {
+    background-color: #e6e6e6;
+}
+.event.visible-children:hover {
+    background-color: #b0b0b0;
+}
+.parent-hovered {
+    background-color: #c8c8c8;
+}
+.grandparent-hovered {
+    background-color: #e0e0e0;
+}
+
+.metrics-column {
+    text-align: right;
+    width: 80px;
+    min-width: 40px;
+    padding-left: 5px;
+    padding-right: 5px;
+}
+.event-name-column {
+    text-align: left;
+    padding-left: 5px;
+    padding-right: 5px;
+    width: 50%;
+    min-width: 200px;
+}
+.event-name {
+    padding-left: 5px;
+    font-weight: bold;
+    overflow-wrap: anywhere;
+}
+
+.hidden-children, .visible-children {
+    cursor: pointer;
+}
+.show-rest-row {
+    cursor: pointer;
+    text-align: center;
+    font-style: italic;
+    font-weight: bold;
+    background-color: #dddddd;
+}
+
+span.indent {
+    display: inline-block;
+}
+span.triangle-icon {
+    width: 1em;
+    display: inline-block;
+    text-align: center;
+}
+.event.no-children span.triangle-icon::after {
+    content: "-";
+}
+.event.hidden-children span.triangle-icon > div {
+    width: 0;
+    height: 0;
+    border-top: 5px solid transparent;
+    border-bottom: 5px solid transparent;
+    border-left: 5px solid black;
+    margin: auto;
+}
+.event.visible-children span.triangle-icon > div {
+    width: 0;
+    height: 0;
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+    border-top: 5px solid black;
+    margin: auto;
+}
+
+.footer {
+    text-align: center;
+    display: block;
+    padding: 5px;
+    background-color: #dddddd;
+}
+
+.reports {
+    margin: auto;
+    max-width: 1200px;
+    width: 100%;
+}
+
+.timings-table-border {
+    border-spacing: 0;
+    margin-bottom: 50px;
+    border-top: 1px solid #000000;
+    border-bottom: 1px solid #000000;
+}
+
+.timings-table-scroll {
+    overflow-x: auto;
+}
+
+.timings-table {
+    border-spacing: 0;
+    width: 100%;
+}
+
+.timings-table > tbody > tr {
+    height: 2rem;
+}
+.timings-table > tbody > tr > td {
+    border-bottom: 1px solid #dddddd;
+}
+.timings-table > tbody > tr:last-child > td {
+    border-bottom: 0;
+}
+
+.timings-table > tbody > tr > th {
+    border-bottom: 1px solid #000000;
+}
+
+.recommendation {
+    color: red;
+    display: block;
+    max-width: 1000px;
+    margin: auto;
+    text-align: center;
+    padding-bottom: 20px;
+}
+
+.highlighted-metric {
+    padding: 2px;
+    border-radius: 2px;
+}
+
+#input-panel {
+    max-width: 1000px;
+    margin: auto;
+    padding: 10px;
+}
+#pasteInput {
+    width: 100%;
+    box-sizing: border-box;
+    font-family: inherit;
+}

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>PocketMine-MP Timings Viewer</title>
+	<link rel="stylesheet" href="timings.css">
+</head>
+<body>
+	<div class="pageHeader">
+		<p style="font-size:48px; line-height: 1px;">PocketMine-MP</p>
+		<p style="font-size:24px; line-height: 1px;">Timings Viewer</p>
+	</div>
+
+	<main id="input-panel">
+	
+			<p class="text-center">
+				To use the Timings parser, please type <b>/timings paste</b> in game, console, or RCON.<br>
+				It will give you a link to view it on this page.<br><br>
+				Or paste your timings output below.
+			</p>
+
+		<p>
+			<input type="radio" name="inputMode" id="modePaste" checked>
+			<label for="modePaste">Upload File</label>
+			<input type="radio" name="inputMode" id="modeUpload">
+			<label for="modeUpload">Paste Report</label>
+		</p>
+
+		<textarea id="pasteInput" rows="10" cols="80" placeholder="Paste your timings data here.."></textarea>
+		<div id="uploadInput" hidden>
+			<input type="file" id="reportFile" accept=".txt,.log">
+		</div>
+
+		<p>
+			<button id="parseBtn">Upload</button>
+		</p>
+		<div id="inputError" hidden></div>
+	</main>
+
+	<main id="report-panel" hidden>
+		<div class="head" id="metadata"></div>
+		<div id="recommendations"></div>
+		<div id="reports" class="reports"></div>
+	</main>
+
+	<div class="footer">
+		&copy; Aikar of <a href="http://ref.emc.gs/?gas=timingsphp" rel="nofollow">Empire Minecraft</a> 2017 | 
+		&copy; <a href="https://github.com/pmmp">PMMP Team</a> 2017-2023<br/>
+		<!-- TODO -->
+	</div>
+
+	<script src="timings.js"></script>
+</body>
+</html>
