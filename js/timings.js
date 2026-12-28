@@ -10,7 +10,7 @@ const BREAKDOWN_SUBKEY = "Minecraft - Breakdown";
 function showGlobalError(msg) {
 	const box = document.getElementById("inputError");
 	if (!box || !box.hidden) return;
-	box.textContent = "页面脚本错误: " + msg;
+	box.textContent = (T && T.scriptError || "Script error: ") + msg;
 	box.hidden = false;
 }
 window.addEventListener("error", (ev) => showGlobalError(ev.message + " @" + ev.filename + ":" + ev.lineno));
@@ -334,6 +334,8 @@ function heatmapColor(amount, max) {
 	return `hsl(${hue}, 90%, 70%)`;
 }
 
+let lastReportData = null; // 当前已渲染的报告原文(语言切换时用于重新渲染)
+
 function buildRowHTML(t, numTicks, sample, total, depth, state) {
 	state.i++;
 	const isTreeTable = depth > 0 || t.children.length > 0;
@@ -356,7 +358,7 @@ function buildRowHTML(t, numTicks, sample, total, depth, state) {
 	const pctTotalStr = fmt(pctTotal, 2) + "%";
 
 	let baseName = escapeHtml(t.name);
-	if (t.mergedRecords.length > 0) baseName += ` (${t.mergedRecords.length + 1} combined)`;
+	if (t.mergedRecords.length > 0) baseName += T.combined(t.mergedRecords.length + 1);
 	const cleanedEventName = baseName
 		.replace(/\\/g, "<wbr>\\")
 		.replace(/\//g, "<wbr>/")
@@ -386,7 +388,7 @@ function buildRowHTML(t, numTicks, sample, total, depth, state) {
 			} else {
 				rowClasses += " visible-children";
 			}
-			title = `${title} (${children} children, ${totalDescendents} total descendants)`;
+			title = T.rowTitle(title, children, totalDescendents);
 		} else {
 			rowClasses += " no-children";
 		}
@@ -400,13 +402,13 @@ function buildRowHTML(t, numTicks, sample, total, depth, state) {
 	const violationsStr = amountUnits(t.violations, 1, 0);
 
 	let html = `<tr class="event${rowClasses}" data-depth="${depth}" data-children="${children}"${hiddenElem ? ' data-init-hidden="1"' : ""}>` +
-		`<td class="event-name-column" title="${cleanedEventName}">${eventNameCell}</td>` +
-		`<td class="metrics-column" style="${pctTotalStyle}" title="% of the sample time spent (${timeStr} total, ${timeUnits(avgPerTick)} per tick)">${pctTotalStr}</td>` +
-		`<td class="metrics-column" style="${avgPerCountStyle}" title="Average time per occurrence">${avgPerCountStr}</td>` +
-		`<td class="metrics-column" style="${violationsStyle}" title="Total number of ticks that took too long because of this event">${violationsStr}</td>` +
-		`<td class="metrics-column" style="${peakStyle}" title="The longest time spent by this timer in a single activation">${peakStr}</td>` +
-		`<td class="metrics-column" title="Average number of occurrences per server tick">${timesPerTickStr}</td>` +
-		`<td class="metrics-column" title="Total number of occurrences">${countStr}</td>` +
+		`<td class="event-name-column" title="${title}">${eventNameCell}</td>` +
+		`<td class="metrics-column" style="${pctTotalStyle}" title="${T.tipPct(timeStr, timeUnits(avgPerTick))}">${pctTotalStr}</td>` +
+		`<td class="metrics-column" style="${avgPerCountStyle}" title="${T.tipAvg}">${avgPerCountStr}</td>` +
+		`<td class="metrics-column" style="${violationsStyle}" title="${T.tipViol}">${violationsStr}</td>` +
+		`<td class="metrics-column" style="${peakStyle}" title="${T.tipPeak}">${peakStr}</td>` +
+		`<td class="metrics-column" title="${T.tipPerTick}">${timesPerTickStr}</td>` +
+		`<td class="metrics-column" title="${T.tipCount}">${countStr}</td>` +
 		`</tr>`;
 
 	for (const child of t.children) {
@@ -425,26 +427,26 @@ function buildTableHTML(timings, plugin, ptotal, numTicks, sample, total, visibl
 	if (ptotal !== null && sample > 0) {
 		const pct = ptotal / sample;
 		const pctStyle = heatmapColor(pct, ptotalHeatmapFactor);
-		titleInner += `<span>Total: ${timeUnits(ptotal, 3)}</span>` +
-			`<span>Pct: <span style="background-color: ${pctStyle}" class="highlighted-metric">${fmt(pct * 100, 2)}%</span></span>`;
+		titleInner += `<span>${T.total}${timeUnits(ptotal, 3)}</span>` +
+			`<span>${T.pct}<span style="background-color: ${pctStyle}" class="highlighted-metric">${fmt(pct * 100, 2)}%</span></span>`;
 	}
 	let buttons = "";
 	if (hidden > 0 && visibleRows === Number.MAX_SAFE_INTEGER) {
-		buttons = `<span class="show-rest-span"><button class="show-hot-path">Expand hot path</button>` +
-			`<button class="show_rest"><span class="expand-all-text">Expand all</span></button></span>`;
+		buttons = `<span class="show-rest-span"><button class="show-hot-path">${T.expandHot}</button>` +
+			`<button class="show_rest"><span class="expand-all-text">${T.expandAll}</span></button></span>`;
 	}
 	let footer = "";
 	if (hidden > 0 && visibleRows !== Number.MAX_SAFE_INTEGER) {
-		footer = `<tr class="show-rest-row"><td colspan="7" class="show_rest show-rest-text">Show ${hidden} more rows</td></tr>`;
+		footer = `<tr class="show-rest-row"><td colspan="7" class="show_rest show-rest-text">${T.showMore(hidden)}</td></tr>`;
 	}
 
 	return `<div class="timings-table-border" data-hidden-rows="${hidden}" data-expanded="0">` +
 		`<div class="title"><span>${titleInner}</span>${buttons}</div>` +
 		`<div class="timings-table-scroll"><table class="timings-table"><tbody>` +
-		`<tr><th class="event-name-column"><span class="event-name">Event</span></th>` +
-		`<th class="metrics-column">% Total</th><th class="metrics-column">Time ÷ Count</th>` +
-		`<th class="metrics-column">Violations</th><th class="metrics-column">Peak</th>` +
-		`<th class="metrics-column">Count ÷ Ticks</th><th class="metrics-column">Count</th></tr>` +
+		`<tr><th class="event-name-column"><span class="event-name">${T.colEvent}</span></th>` +
+		`<th class="metrics-column">${T.colPct}</th><th class="metrics-column">${T.colAvg}</th>` +
+		`<th class="metrics-column">${T.colViol}</th><th class="metrics-column">${T.colPeak}</th>` +
+		`<th class="metrics-column">${T.colPerTick}</th><th class="metrics-column">${T.colCount}</th></tr>` +
 		rows + footer +
 		`</tbody></table></div></div>`;
 }
@@ -470,7 +472,7 @@ function showChildren(row) {
 	let children = parseInt(row.dataset.children, 10);
 	for (const r of descendantsOf(row)) {
 		if (rowDepth(r) === depth + 1) {
-			if (children === 1) { //就一个子类自动展开
+			if (children === 1) { // 只有一个子节点时自动展开
 				children = parseInt(r.dataset.children, 10);
 				depth++;
 				if (r.classList.contains("hidden-children")) {
@@ -509,8 +511,8 @@ function expandAll(border) {
 	}
 	const hiddenRows = border.dataset.hiddenRows;
 	border.dataset.expanded = "1";
-	border.querySelectorAll(".show-rest-text").forEach((el) => { el.textContent = `Hide ${hiddenRows} rows`; });
-	border.querySelectorAll(".expand-all-text").forEach((el) => { el.textContent = "Collapse all"; });
+	border.querySelectorAll(".show-rest-text").forEach((el) => { el.textContent = T.hideRows(hiddenRows); });
+	border.querySelectorAll(".expand-all-text").forEach((el) => { el.textContent = T.collapseAll; });
 }
 
 function collapseAll(border) {
@@ -525,8 +527,8 @@ function collapseAll(border) {
 	}
 	const hiddenRows = border.dataset.hiddenRows;
 	border.dataset.expanded = "0";
-	border.querySelectorAll(".show-rest-text").forEach((el) => { el.textContent = `Show ${hiddenRows} more rows`; });
-	border.querySelectorAll(".expand-all-text").forEach((el) => { el.textContent = "Expand all"; });
+	border.querySelectorAll(".show-rest-text").forEach((el) => { el.textContent = T.showMore(hiddenRows); });
+	border.querySelectorAll(".expand-all-text").forEach((el) => { el.textContent = T.expandAll; });
 }
 
 function showHotPath(border) {
@@ -578,45 +580,41 @@ function bindTreeEvents(container) {
 }
 
 function renderReport(reportData) {
+	lastReportData = reportData;
 	const report = Parser.buildTree(reportData);
 
 	const meta = [];
 	const row = (k, v) => `<tr><td class="metadataName">${k}</td><td>${v}</td></tr>`;
-	meta.push(row("PocketMine-MP Version", escapeHtml(report.serverVersion)));
-	meta.push(row("Sample time", `${timeUnits(report.sampleTimeNs)} (Ticks: ${fmt(report.numTicks, 0)})`));
-	meta.push(row("Main thread CPU time spent", timeUnits(report.activeTimeNs)));
+	meta.push(row(T.metaVersion, escapeHtml(report.serverVersion)));
+	meta.push(row(T.metaSample, `${timeUnits(report.sampleTimeNs)} ${T.ticks(fmt(report.numTicks, 0))}`));
+	meta.push(row(T.metaCpu, timeUnits(report.activeTimeNs)));
 	if (report.numTicks > 0) {
-		if (report.entityTicks > 0) meta.push(row("Average Entities", fmt(report.getAverageEntities(), 2)));
-		if (report.playerTicks > 0) meta.push(row("Average Players", fmt(report.getAveragePlayers(), 2)));
+		if (report.entityTicks > 0) meta.push(row(T.metaEntities, fmt(report.getAverageEntities(), 2)));
+		if (report.playerTicks > 0) meta.push(row(T.metaPlayers, fmt(report.getAveragePlayers(), 2)));
 		if (report.sampleTimeNs > 0) {
 			const tps = report.getAverageTPS();
 			const tpsHighlight = heatmapColor(10 - (tps - 10), 10);
-			meta.push(row("Average TPS", `<span class="highlighted-metric" style="background-color: ${tpsHighlight}">${fmt(tps, 2)}</span>`));
+			meta.push(row(T.metaTps, `<span class="highlighted-metric" style="background-color: ${tpsHighlight}">${fmt(tps, 2)}</span>`));
 		}
 	}
-	meta.push(row("Main Thread Load", `<span class="highlighted-metric" style="background-color: ${heatmapColor(report.getServerLoad(), 100)}">${fmt(report.getServerLoad(), 2)}%</span>`));
+	meta.push(row(T.metaLoad, `<span class="highlighted-metric" style="background-color: ${heatmapColor(report.getServerLoad(), 100)}">${fmt(report.getServerLoad(), 2)}%</span>`));
 	document.getElementById("metadata").innerHTML = `<table>${meta.join("")}</table>`;
 
 	const recs = [];
 	if (report.getServerLoad() < 95 && report.getAverageTPS() < 19) {
-		recs.push("<b>Notice: Your AVG TPS is less than 19 but server load is less than 95.</b><br/>" +
-			"This means that something (not the server's main thread) is hogging the CPU. " +
-			"This might be because of overloaded AsyncWorkers (plugins scheduling too many AsyncTasks or AsyncTasks running for too long), " +
-			"too much activity on the network, or something else might be running on the machine and hogging the CPU. " +
-			"You should check the machine's overall CPU usage to see if anything else might be using a lot of CPU.");
+		recs.push(T.recLowTps);
 	} else if (report.getAverageTPS() < 19) {
-		recs.push("<b>Your server is lagging because it is overloaded. Your server may have more players online than it can handle.</b>");
+		recs.push(T.recOverloaded);
 	}
 	if (report.sampleTimeNs < 60e9) {
-		recs.push("<b>This report is very short. It may not be representative of your server's actual performance.</b><br/>" +
-			"Timings should be run for at least 1 minute to gather useful data.");
+		recs.push(T.recShort);
 	}
 	document.getElementById("recommendations").innerHTML =
 		recs.map((r) => `<span class="recommendation">${r}</span>`).join("");
 
 	let html = "";
 	if (report.tree !== null) {
-		html += buildTableHTML(report.tree, "Minecraft (Tree View)", report.groupTotals.get("Minecraft") ?? null,
+		html += buildTableHTML(report.tree, T.treeTitle, report.groupTotals.get("Minecraft") ?? null,
 			report.numTicks, report.sampleTimeNs, report.activeTimeNs, Number.MAX_SAFE_INTEGER, 1);
 	}
 	const tableOrder = ["Minecraft", BREAKDOWN_SUBKEY];
@@ -632,13 +630,12 @@ function renderReport(reportData) {
 		}
 		let groupTitle = groupName;
 		const groupTotal = report.groupTotals.has(groupName) ? report.groupTotals.get(groupName) : null;
-		if (groupTotal === null) groupTitle += " (counted by other timings)";
+		if (groupTotal === null) groupTitle += T.countedByOther;
 		html += buildTableHTML(report.groups.get(groupName), groupTitle, groupTotal,
 			report.numTicks, report.sampleTimeNs, report.activeTimeNs, visibleRows, loadHeatmapFactor);
 	}
 	const reports = document.getElementById("reports");
 	reports.innerHTML = html;
-	bindTreeEvents(reports);
 
 	document.getElementById("input-panel").hidden = true;
 	document.getElementById("report-panel").hidden = false;
@@ -647,8 +644,7 @@ function renderReport(reportData) {
 
 function showError(msg) {
 	const box = document.getElementById("inputError");
-	box.textContent = "无法解析报告:" + msg + "\n\n" +
-		"请确认这是完整的 timings 输出(包含 \"# PocketMine-MP\" 头部与末尾的 \"Sample time\" 行)。";
+	box.textContent = T.errorPrefix + msg + T.errorHint;
 	box.hidden = false;
 }
 
@@ -666,11 +662,11 @@ async function parseFromInput() {
 			data = document.getElementById("pasteInput").value.trim();
 		}
 	} catch (e) {
-		showError("读取文件失败: " + e.message);
+		showError(T.fileReadError + e.message);
 		return;
 	}
 	if (!data) {
-		showError("输入内容为空:请先粘贴报告内容,或在\"选择文件\"模式下选择报告文件");
+		showError(T.emptyInput);
 		return;
 	}
 	try {
@@ -698,3 +694,15 @@ document.getElementById("reportFile").addEventListener("change", (ev) => {
 	if (!file) return;
 	pendingFile = file;
 });
+
+bindTreeEvents(document.getElementById("reports")); // 只绑定一次(容器为委托,重渲染无需重复绑定)
+
+// 语言切换后:重新渲染当前报告(如果已有报告)
+I18n.onChange = () => {
+	if (lastReportData === null) return;
+	try {
+		renderReport(lastReportData);
+	} catch (e) {
+		showError(e.message);
+	}
+};

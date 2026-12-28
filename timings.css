@@ -209,3 +209,11 @@ span.triangle-icon {
     box-sizing: border-box;
     font-family: inherit;
 }
+
+#langBar {
+    position: absolute;
+    top: 8px;
+    right: 12px;
+    font-family: monospace;
+    white-space: nowrap;
+}

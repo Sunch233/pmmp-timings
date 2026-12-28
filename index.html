@@ -7,33 +7,40 @@
 	<link rel="stylesheet" href="timings.css">
 </head>
 <body>
+	<div id="langBar">
+		<label for="langSel">Language</label>
+		<select id="langSel">
+			<option value="zh">中文</option>
+			<option value="en">English</option>
+		</select>
+	</div>
+
 	<div class="pageHeader">
 		<p style="font-size:48px; line-height: 1px;">PocketMine-MP</p>
 		<p style="font-size:24px; line-height: 1px;">Timings Viewer</p>
 	</div>
 
 	<main id="input-panel">
-	
-			<p class="text-center">
-				To use the Timings parser, please type <b>/timings paste</b> in game, console, or RCON.<br>
-				It will give you a link to view it on this page.<br><br>
-				Or paste your timings output below.
-			</p>
+		<p class="text-center" data-i18n-html="intro">
+			To use the Timings parser, please type <b>/timings paste</b> in game, console, or RCON.<br>
+			It will give you a link to view it on this page.<br><br>
+			Or paste your timings output below.
+		</p>
 
 		<p>
 			<input type="radio" name="inputMode" id="modePaste" checked>
-			<label for="modePaste">Upload File</label>
+			<label for="modePaste" data-i18n="modePasteLabel">Paste Report</label>
 			<input type="radio" name="inputMode" id="modeUpload">
-			<label for="modeUpload">Paste Report</label>
+			<label for="modeUpload" data-i18n="modeUploadLabel">Upload File</label>
 		</p>
 
-		<textarea id="pasteInput" rows="10" cols="80" placeholder="Paste your timings data here.."></textarea>
+		<textarea id="pasteInput" rows="10" cols="80" placeholder="Paste your timings data here.." data-i18n-placeholder="placeholder"></textarea>
 		<div id="uploadInput" hidden>
 			<input type="file" id="reportFile" accept=".txt,.log">
 		</div>
 
 		<p>
-			<button id="parseBtn">Upload</button>
+			<button id="parseBtn" data-i18n="parseBtn">Upload</button>
 		</p>
 		<div id="inputError" hidden></div>
 	</main>
@@ -45,11 +52,12 @@
 	</main>
 
 	<div class="footer">
-		&copy; Aikar of <a href="http://ref.emc.gs/?gas=timingsphp" rel="nofollow">Empire Minecraft</a> 2017 | 
-		&copy; <a href="https://github.com/pmmp">PMMP Team</a> 2017-2023<br/>
-		<!-- TODO -->
+		&copy; Aikar of <a href="http://ref.emc.gs/?gas=timingsphp" rel="nofollow">Empire Minecraft</a> 2017 | &copy; <a href="https://github.com/pmmp">PMMP Team</a> 2017-2023<br/>
+		&copy; Sunch233</a> 2027 <br/><a href="https://github.com/Sunch233/pmmp-timings">[source]</a>
+		<span data-i18n="footerNote"></span>
 	</div>
 
-	<script src="timings.js"></script>
+	<script src="js/i18n.js"></script>
+	<script src="js/timings.js"></script>
 </body>
 </html>
