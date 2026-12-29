@@ -260,12 +260,9 @@ const Parser = {
 				if (playerTicks === null && ent.name.startsWith("Entity Tick - Player")) playerTicks = ent;
 			}
 		}
-		if (fullServerTick === null) {
-			throw new ParserException("Missing 'Full Server Tick' timing entry");
-		}
-
-		const numTicks = serverTickUpdateCycle ? serverTickUpdateCycle.count : fullServerTick.count;
-		const activeTimeNs = fullServerTick.timeNs;
+		const numTicks = serverTickUpdateCycle ? serverTickUpdateCycle.count
+			: (fullServerTick ? fullServerTick.count : 0);
+		const activeTimeNs = fullServerTick ? fullServerTick.timeNs : (sortedTotals.get("Minecraft") || 0);
 		const entityTickCount = entityTicks ? entityTicks.count : 0;
 		const playerTickCount = playerTicks ? playerTicks.count : 0;
 
@@ -328,8 +325,9 @@ function totalDescendants(t) {
 }
 
 function heatmapColor(amount, max) {
+	if (!(max > 0)) return "";
 	const percentage = amount / max;
-	if (percentage < 0.1) return "";
+	if (!Number.isFinite(percentage) || percentage < 0.1) return "";
 	const hue = Math.max(0, 1 - percentage) * 60;
 	return `hsl(${hue}, 90%, 70%)`;
 }
@@ -339,7 +337,8 @@ let lastReportData = null; // 当前已渲染的报告原文(语言切换时用�
 function buildRowHTML(t, numTicks, sample, total, depth, state) {
 	state.i++;
 	const isTreeTable = depth > 0 || t.children.length > 0;
-	const timesPerTick = t.count / numTicks;
+	const hasTicks = numTicks > 0;
+	const timesPerTick = hasTicks ? t.count / numTicks : 0;
 	const avgPerTick = Math.round(t.timeNs / t.count * 1000) / 1000 * timesPerTick;
 	const avgPerCount = t.timeNs / t.count;
 	const avgPerCountStyle = "background-color: " + heatmapColor(avgPerCount, 50e6);
@@ -397,13 +396,13 @@ function buildRowHTML(t, numTicks, sample, total, depth, state) {
 		}
 	}
 
-	const timesPerTickStr = amountUnits(timesPerTick, 1, 1);
+	const timesPerTickStr = hasTicks ? amountUnits(timesPerTick, 1, 1) : "N/A";
 	const violationsStyle = "background-color: " + heatmapColor(t.violations, numTicks / (5 * 20));
 	const violationsStr = amountUnits(t.violations, 1, 0);
 
 	let html = `<tr class="event${rowClasses}" data-depth="${depth}" data-children="${children}"${hiddenElem ? ' data-init-hidden="1"' : ""}>` +
 		`<td class="event-name-column" title="${title}">${eventNameCell}</td>` +
-		`<td class="metrics-column" style="${pctTotalStyle}" title="${T.tipPct(timeStr, timeUnits(avgPerTick))}">${pctTotalStr}</td>` +
+		`<td class="metrics-column" style="${pctTotalStyle}" title="${T.tipPct(timeStr, hasTicks ? timeUnits(avgPerTick) : "N/A")}">${pctTotalStr}</td>` +
 		`<td class="metrics-column" style="${avgPerCountStyle}" title="${T.tipAvg}">${avgPerCountStr}</td>` +
 		`<td class="metrics-column" style="${violationsStyle}" title="${T.tipViol}">${violationsStr}</td>` +
 		`<td class="metrics-column" style="${peakStyle}" title="${T.tipPeak}">${peakStr}</td>` +
